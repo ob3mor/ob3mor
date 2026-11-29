@@ -170,7 +170,8 @@ def ms_logo(x, y, s):
             f'<rect x="{x + s + 2}" y="{y + s + 2}" width="{s}" height="{s}" fill="{MS[3]}"/>')
 
 
-def stars(w, h, n, seed=7, top=0):
+def stars(w, h, n, seed=7, top=0, avoid=()):
+    """Twinkling stars; `avoid` is a list of (x0, y0, x1, y1) boxes kept clear."""
     import random
     rnd = random.Random(seed)
     out = []
@@ -180,6 +181,8 @@ def stars(w, h, n, seed=7, top=0):
         col = rnd.choice([CREAM, AMBER, DIM, CREAM])
         d = rnd.uniform(0, 3)
         dur = rnd.choice([1.6, 2.2, 3.0])
+        if any(x0 - 6 <= x <= x1 + 6 and y0 - 6 <= y <= y1 + 6 for x0, y0, x1, y1 in avoid):
+            continue
         out.append(f'<rect class="tw" x="{x}" y="{y}" width="{s}" height="{s}" fill="{col}" '
                    f'style="animation-delay:{d:.2f}s;animation-duration:{dur}s"/>')
     return "".join(out)
@@ -244,7 +247,8 @@ def hero():
              f'<stop offset=".5" stop-color="{ORANGE}"/><stop offset="1" stop-color="{HOT}"/></linearGradient>'
              f'<clipPath id="floor"><rect x="0" y="{FY}" width="{W}" height="{H - FY}"/></clipPath></defs>')
     b.append(f'<rect width="{W}" height="{H}" fill="{BG}"/>')
-    b.append(stars(W, FY - 10, 80))
+    # keep the HUD, title, subtitle and chip grid free of stars
+    b.append(stars(W, FY - 10, 110, avoid=[(30, 18, 970, 76), (390, 88, 870, 440)]))
     b.append(f'<circle class="glow" cx="200" cy="300" r="250" fill="url(#sun)"/>')
     # synthwave floor
     floor = [f'<rect x="0" y="{FY}" width="{W}" height="{H - FY}" fill="#120a04"/>']
@@ -286,23 +290,29 @@ def hero():
     b.append(text("AI STUDENT · YEAR 3 · KAFRELSHEIKH UNIV", tx, 284, 2, CREAM))
 
     # chips
-    def chip(x, y, label, color, icon=None):
-        w = text_w(label, 2) + 28 + (26 if icon else 0)
+    def chip(x, y, w, label, color, icon=None):
+        """Fixed-width chip with its label centred, so the grid lines up."""
         o = pixel_box(x, y, w, 36, PANEL2, color, 4)
-        lx = x + 14
+        lw = text_w(label, 2) + (22 if icon else 0)
+        lx = x + (w - lw) / 2
         if icon == "ms":
-            o += ms_logo(x + 12, y + 11, 6)
-            lx += 26
+            o += ms_logo(round(lx), y + 11, 6)
+            lx += 22
         o += text(label, lx, y + 11, 2, CREAM)
-        return o, w
+        return o
 
-    cy = 312
-    c1, w1 = chip(tx, cy, "FOUNDER @ JIDAR", ORANGE)
-    c2, _ = chip(tx + w1 + 12, cy, "SOC ANALYST", ORANGE)
-    c3, w3 = chip(tx, cy + 46, "SOFTWARE ENGINEER", ORANGE)
-    c4, _ = chip(tx + w3 + 12, cy + 46, "FULL STACK", ORANGE)
-    c5, _ = chip(tx, cy + 92, "MICROSOFT STUDENT AMBASSADOR", AMBER, "ms")
-    b.extend([c1, c2, c3, c4, c5])
+    # 2-column grid spanning exactly the subtitle width
+    sub = "AI STUDENT · YEAR 3 · KAFRELSHEIKH UNIV"
+    gw, gap, cy = text_w(sub, 2), 12, 312
+    cw = (gw - gap) // 2
+    c2x = tx + gw - cw
+    b.extend([
+        chip(tx, cy, cw, "FOUNDER @ JIDAR", ORANGE),
+        chip(c2x, cy, cw, "SOC ANALYST", ORANGE),
+        chip(tx, cy + 46, cw, "SOFTWARE ENGINEER", ORANGE),
+        chip(c2x, cy + 46, cw, "FULL STACK", ORANGE),
+        chip(tx, cy + 92, gw, "MICROSOFT STUDENT AMBASSADOR", AMBER, "ms"),
+    ])
 
     b.append(text("> PRESS START", 960, FY + 30, 3, AMBER, 'class="flash"', anchor="end"))
     b.append(f'<rect width="{W}" height="{H}" fill="url(#scan)"/>')
@@ -390,70 +400,6 @@ def dialogue():
     return svg(W, H, "".join(b), "Dialogue: Hey traveler! I'm Omar Barakat, a 3rd year AI student at Kafrelsheikh University.")
 
 
-# ------------------------------------------------------------ status sheet ---
-STATUS = [
-    ("NAME", "OMAR BARAKAT"),
-    ("ALIAS", "XANDER"),
-    ("CLASS", "SOC ANALYST"),
-    ("SUB", "SOFTWARE ENG."),
-    ("BUILD", "FULL STACK"),
-    ("LEVEL", "03 / 04  AI"),
-    ("GUILD", "MICROSOFT SA"),
-    ("BASE", "KAFR EL-SHEIKH"),
-    ("MOTTO", "NO MORE HATE"),
-]
-STATS = [  # tweak freely: (label, filled blocks out of 10)
-    ("SOC / SECOPS", 9),
-    ("INCIDENT RESP.", 8),
-    ("FULL STACK", 9),
-    ("BACKEND", 8),
-    ("FRONTEND", 8),
-    ("CLOUD", 7),
-    ("LINUX", 9),
-    ("AI / ML", 7),
-]
-
-
-def sheet():
-    W, H = 1000, 440
-    css = (BASE_CSS + ".seg{opacity:0;animation:on .01s steps(1) forwards}"
-           "@keyframes on{to{opacity:1}}"
-           ".xp{transform-box:fill-box;transform-origin:left;transform:scaleX(0);"
-           "animation:xp 1.6s steps(15) .3s forwards}@keyframes xp{to{transform:scaleX(1)}}")
-    b = [f"<style>{css}</style>", SCANLINES, f'<rect width="{W}" height="{H}" fill="{BG}"/>']
-    # left panel
-    b.append(pixel_box(8, 8, 470, H - 16, PANEL, ORANGE, 6))
-    b.append(pixel_box(28, 0, 136, 30, ORANGE, AMBER, 4))
-    b.append(text("STATUS", 96, 8, 2, BG, anchor="middle"))
-    y = 46
-    for k, v in STATUS:
-        b.append(text(k, 36, y, 2, DIM))
-        b.append(text(v, 156, y, 2, CREAM))
-        y += 30
-    b.append(text("XP TO GRADUATION", 36, y + 10, 2, AMBER))
-    bx, by, bw = 36, y + 34, 410
-    b.append(pixel_box(bx, by, bw, 26, BG, CREAM, 4))
-    b.append(f'<rect class="xp" x="{bx + 6}" y="{by + 6}" width="{(bw - 12) * 0.75:.0f}" height="14" fill="{ORANGE}"/>')
-    b.append(text("75%", bx + bw - 6, by - 20, 2, CREAM, anchor="end"))
-    # right panel
-    rx = 498
-    b.append(pixel_box(rx, 8, W - rx - 8, H - 16, PANEL, ORANGE, 6))
-    b.append(pixel_box(rx + 20, 0, 112, 30, ORANGE, AMBER, 4))
-    b.append(text("STATS", rx + 76, 8, 2, BG, anchor="middle"))
-    y = 48
-    for i, (k, v) in enumerate(STATS):
-        b.append(text(k, rx + 24, y + 4, 2, CREAM))
-        sx = rx + 214
-        for s in range(10):
-            col = (AMBER if s >= 7 else ORANGE) if s < v else DARK
-            delay = 0.25 + i * 0.12 + s * 0.06
-            cls = f' class="seg" style="animation-delay:{delay:.2f}s"' if s < v else ""
-            b.append(f'<rect{cls} x="{sx + s * 24}" y="{y}" width="18" height="18" fill="{col}"/>')
-        y += 44
-    b.append(f'<rect width="{W}" height="{H}" fill="url(#scan)" opacity=".5"/>')
-    return svg(W, H, "".join(b), "Character sheet: status and stats")
-
-
 # ------------------------------------------------------------- quest log ---
 QUESTS = [
     ("MAIN", "FOUNDER", "JIDAR - AI-DRIVEN SECURITY OPERATIONS"),
@@ -492,48 +438,6 @@ def quests():
         y += row_h
     b.append(f'<rect width="{W}" height="{H}" fill="url(#scan)" opacity=".5"/>')
     return svg(W, H, "".join(b), "Quest log: Founder at Jidar, IR intern at DEPI, Technical Lead at IEEE KFSB, Microsoft Student Ambassador, B.Sc. AI year 3")
-
-
-# ----------------------------------------------------------- achievements ---
-BADGES = [  # (issuer, title, detail) - from LinkedIn licenses & certifications
-    ("ALX AFRICA", "AI CAREER ESSENTIALS (AICE)", "GRADUATED - DEC 2024"),
-    ("UDACITY", "FULL STACK DEVELOPMENT TRACK", "1 MILLION ARAB CODERS"),
-    ("ALX AFRICA", "4 WEEKS STREAK", "UNLOCKED - NOV 2024"),
-]
-TROPHY = "M8,4h24v4h6v10h-6v4h-4v4h-4v4h6v4h-20v-4h6v-4h-4v-4h-4v-4h-6v-10h6zM6,12v2h2v-2zM32,12v2h2v-2z"
-
-
-def badges():
-    W = 1000
-    cw, chh, gap = 316, 168, 18
-    H = chh + 40
-    css = (BASE_CSS + ".bd{opacity:0;animation:bd .6s steps(5) forwards}"
-           "@keyframes bd{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}"
-           ".shine{animation:shine 2.6s steps(1) infinite}@keyframes shine{0%,80%{opacity:0}85%,95%{opacity:1}}")
-    b = [f"<style>{css}</style>", SCANLINES, f'<rect width="{W}" height="{H}" fill="{BG}"/>']
-    for i, (issuer, title, detail) in enumerate(BADGES):
-        x = 8 + i * (cw + gap)
-        g = [pixel_box(x, 20, cw, chh, PANEL, AMBER if i == 0 else ORANGE, 6),
-             pixel_box(x + 16, 4, 140, 30, ORANGE, AMBER, 4),
-             text("UNLOCKED", x + 86, 15, 2, BG, anchor="middle"),
-             f'<g transform="translate({x + cw - 64},{36})"><path d="{TROPHY}" fill="{AMBER}"/>'
-             f'<rect class="shine" x="12" y="8" width="4" height="8" fill="{CREAM}"/></g>',
-             text(issuer, x + 20, 52, 2, DIM)]
-        words, lines, cur = title.split(), [], ""
-        for w in words:  # wrap title to ~ 22 chars
-            if len(cur) + len(w) + (1 if cur else 0) > 22:
-                lines.append(cur)
-                cur = w
-            else:
-                cur = f"{cur} {w}".strip()
-        lines.append(cur)
-        for li, ln in enumerate(lines):
-            g.append(text(ln, x + 20, 86 + li * 24, 2, CREAM))
-        g.append(f'<rect x="{x + 20}" y="{148}" width="{cw - 40}" height="2" fill="{DARK}"/>')
-        g.append(text(detail, x + 20, 160, 2, AMBER))
-        b.append(f'<g class="bd" style="animation-delay:{0.2 + i * 0.3:.1f}s">{"".join(g)}</g>')
-    b.append(f'<rect width="{W}" height="{H}" fill="url(#scan)" opacity=".5"/>')
-    return svg(W, H, "".join(b), "Achievements: ALX AI Career Essentials (Dec 2024), Udacity Full Stack Development Track (1 Million Arab Coders), ALX 4 Weeks Streak (Nov 2024)")
 
 
 # ------------------------------------------------------- headers & buttons ---
@@ -592,15 +496,11 @@ def main():
     files = {
         "hero.svg": hero(),
         "dialogue.svg": dialogue(),
-        "sheet.svg": sheet(),
         "quests.svg": quests(),
-        "badges.svg": badges(),
         "footer.svg": footer(),
-        "h-player.svg": header("PLAYER SELECT", 1),
-        "h-quests.svg": header("QUEST LOG", 2),
-        "h-badges.svg": header("ACHIEVEMENTS", 3),
-        "h-inventory.svg": header("INVENTORY", 4),
-        "h-boss.svg": header("BOSS FIGHT", 5),
+        "h-quests.svg": header("QUEST LOG", 1),
+        "h-inventory.svg": header("INVENTORY", 2),
+        "h-boss.svg": header("BOSS FIGHT", 3),
         "btn-linkedin.svg": button("LINKEDIN", ORANGE),
         "btn-email.svg": button("SEND MAIL", AMBER),
         "btn-follow.svg": button("FOLLOW", CREAM),
