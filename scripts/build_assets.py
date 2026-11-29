@@ -185,53 +185,25 @@ def stars(w, h, n, seed=7, top=0):
     return "".join(out)
 
 
-# ------------------------------------------------------------------ avatar ---
-GL = dict(lx0=19, lx1=30, rx0=33, rx1=44, top=25, bot=31)
+# --------------------------------------------------------------- character ---
+# assets/character.png is Xander's own pixel-art character, used exactly as-is.
+CHAR_B64, CHAR_W, CHAR_H = None, 0, 0
 
 
-def build_avatar():
-    im = Image.open(os.path.join(ROOT, "scripts", "avatar_base.png")).convert("RGB")
-    px = im.load()
-    # sample skin right under the lenses for the blink lids
-    samples = [px[x, GL["bot"] + 1] for x in range(GL["lx0"] + 2, GL["lx1"] - 1)]
-    skin = tuple(sum(c[i] for c in samples) // len(samples) for i in range(3))
-    frame, shade, glint = (190, 197, 204), (128, 134, 140), (255, 255, 255)
-    for x0, x1 in ((GL["lx0"], GL["lx1"]), (GL["rx0"], GL["rx1"])):
-        for x in range(x0, x1 + 1):
-            px[x, GL["top"]] = frame
-            px[x, GL["bot"]] = shade
-        for y in range(GL["top"], GL["bot"] + 1):
-            px[x0, y] = frame
-            px[x1, y] = shade
-        px[x1 - 2, GL["top"] + 1] = glint
-    for x in range(GL["lx1"] + 1, GL["rx0"]):
-        px[x, GL["top"] + 1] = frame
-    px[GL["lx0"] - 1, GL["top"] + 1] = shade
-    px[GL["rx1"] + 1, GL["top"] + 1] = shade
-    big = im.resize((im.width * 4, im.height * 4), Image.NEAREST)
-    buf = io.BytesIO()
-    big.save(buf, "PNG", optimize=True)
-    im.save(os.path.join(OUT, "avatar.png"))
-    return base64.b64encode(buf.getvalue()).decode(), "#%02x%02x%02x" % skin
+def load_character():
+    global CHAR_B64, CHAR_W, CHAR_H
+    im = Image.open(os.path.join(OUT, "character.png"))
+    CHAR_W, CHAR_H = im.size
+    with open(os.path.join(OUT, "character.png"), "rb") as f:
+        CHAR_B64 = base64.b64encode(f.read()).decode()
 
 
-AV_B64, SKIN = None, None
-
-
-def avatar(x, y, size, blink=True, cls="blink"):
-    """Avatar image (64x64 grid) + optional blinking lids."""
-    p = size / 64
-    out = [f'<image x="{x}" y="{y}" width="{size}" height="{size}" '
-           f'style="image-rendering:pixelated" xlink:href="data:image/png;base64,{AV_B64}"/>']
-    if blink:
-        lids = []
-        for x0, x1 in ((GL["lx0"], GL["lx1"]), (GL["rx0"], GL["rx1"])):
-            lx, lw = x + (x0 + 1) * p, (x1 - x0 - 1) * p
-            ly, lh = y + (GL["top"] + 1) * p, (GL["bot"] - GL["top"] - 1) * p
-            lids.append(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" fill="{SKIN}"/>')
-            lids.append(f'<rect x="{lx}" y="{ly + lh - 2 * p}" width="{lw}" height="{p}" fill="#2a1a10"/>')
-        out.append(f'<g class="{cls}">{"".join(lids)}</g>')
-    return "".join(out)
+def character(cx, bottom, h):
+    """Character scaled to height h, centred on cx, feet on `bottom`."""
+    w = CHAR_W * h / CHAR_H
+    return (f'<image x="{cx - w / 2:.1f}" y="{bottom - h:.1f}" width="{w:.1f}" height="{h}" '
+            f'style="image-rendering:pixelated;image-rendering:crisp-edges" '
+            f'xlink:href="data:image/png;base64,{CHAR_B64}"/>')
 
 
 BASE_CSS = """
@@ -245,8 +217,14 @@ BASE_CSS = """
 
 
 # ------------------------------------------------------------------- hero ---
+def int_height(target):
+    """Whole-number scale when the art is small enough, else just fit `target`."""
+    n = int(target // CHAR_H)
+    return CHAR_H * n if n >= 2 else target
+
+
 def hero():
-    W, H = 1000, 460
+    W, H, FY = 1000, 520, 452
     b = [f"<style>{BASE_CSS}"
          ".bob{animation:bob 1.2s steps(1) infinite}"
          "@keyframes bob{50%{transform:translateY(-6px)}}"
@@ -264,20 +242,20 @@ def hero():
              f'<linearGradient id="title" x1="0" y1="0" x2="0" y2="1">'
              f'<stop offset="0" stop-color="{AMBER}"/><stop offset=".5" stop-color="{AMBER}"/>'
              f'<stop offset=".5" stop-color="{ORANGE}"/><stop offset="1" stop-color="{HOT}"/></linearGradient>'
-             f'<clipPath id="floor"><rect x="0" y="392" width="{W}" height="{H - 392}"/></clipPath></defs>')
+             f'<clipPath id="floor"><rect x="0" y="{FY}" width="{W}" height="{H - FY}"/></clipPath></defs>')
     b.append(f'<rect width="{W}" height="{H}" fill="{BG}"/>')
-    b.append(stars(W, 380, 70))
-    b.append(f'<circle class="glow" cx="190" cy="230" r="230" fill="url(#sun)"/>')
+    b.append(stars(W, FY - 10, 80))
+    b.append(f'<circle class="glow" cx="200" cy="300" r="250" fill="url(#sun)"/>')
     # synthwave floor
-    floor = [f'<rect x="0" y="392" width="{W}" height="{H - 392}" fill="#120a04"/>']
-    lines = "".join(f'<rect x="0" y="{392 + i * 16}" width="{W}" height="2" fill="{ORANGE}" opacity="{0.25 + i * 0.12:.2f}"/>'
+    floor = [f'<rect x="0" y="{FY}" width="{W}" height="{H - FY}" fill="#120a04"/>']
+    lines = "".join(f'<rect x="0" y="{FY + i * 16}" width="{W}" height="2" fill="{ORANGE}" opacity="{0.25 + i * 0.12:.2f}"/>'
                     for i in range(-1, 6))
     floor.append(f'<g clip-path="url(#floor)"><g class="grid">{lines}</g>')
     for i in range(-12, 13):
         x2 = 500 + i * 120
-        floor.append(f'<line x1="{500 + i * 22}" y1="392" x2="{x2}" y2="{H}" stroke="{ORANGE}" stroke-width="2" opacity=".35" shape-rendering="auto"/>')
+        floor.append(f'<line x1="{500 + i * 22}" y1="{FY}" x2="{x2}" y2="{H}" stroke="{ORANGE}" stroke-width="2" opacity=".35" shape-rendering="auto"/>')
     floor.append("</g>")
-    floor.append(f'<rect x="0" y="390" width="{W}" height="4" fill="{AMBER}"/>')
+    floor.append(f'<rect x="0" y="{FY - 2}" width="{W}" height="4" fill="{AMBER}"/>')
     b.extend(floor)
 
     # HUD
@@ -288,15 +266,18 @@ def hero():
     b.append(text("CREDIT 03", 960, 22, 3, HOT, anchor="end"))
     b.append(text("LVL 03", 960, 52, 3, CREAM, anchor="end"))
 
-    # avatar cabinet
-    ax, ay, s = 58, 92, 256
-    av = [pixel_box(ax - 16, ay - 16, s + 32, s + 32, PANEL, ORANGE, 8),
-          f'<rect x="{ax - 6}" y="{ay - 6}" width="{s + 12}" height="{s + 12}" fill="{BG}"/>',
-          avatar(ax, ay, s),
-          f'<rect x="{ax}" y="{ay}" width="{s}" height="{s}" fill="url(#scan)" opacity=".5"/>']
-    b.append(f'<g class="bob">{"".join(av)}</g>')
-    b.append(pixel_box(ax + 40, 366, 176, 38, BG, AMBER, 4))
-    b.append(text("P1 READY", ax + 128, 378, 2, AMBER, 'class="flash"', anchor="middle"))
+    # player character standing on the floor, MMO-style nameplate above
+    cx = 200
+    ch = int_height(300)
+    cw = CHAR_W * ch / CHAR_H
+    b.append(f'<rect x="{cx - cw / 2 + 8:.0f}" y="{FY - 6}" width="{cw - 16:.0f}" height="8" fill="#000" opacity=".55"/>')
+    top = FY - ch
+    plate = [text("XANDER", cx, top - 64, 3, CREAM, anchor="middle"),
+             text("LV.3", cx - 74, top - 32, 2, AMBER),
+             pixel_box(cx - 22, top - 36, 100, 16, BG, CREAM, 2, notch=False),
+             f'<rect class="hp" x="{cx - 18}" y="{top - 32}" width="92" height="8" fill="{ORANGE}"/>']
+    b.append(f'<g class="bob">{"".join(plate)}{character(cx, FY + 2, ch)}</g>')
+    b.append(text("P1 READY", cx, FY + 26, 2, AMBER, 'class="flash"', anchor="middle"))
 
     # title
     tx = 392
@@ -317,11 +298,13 @@ def hero():
 
     cy = 312
     c1, w1 = chip(tx, cy, "FOUNDER @ JIDAR", ORANGE)
-    c2, w2 = chip(tx + w1 + 12, cy, "CLOUD & SECOPS", ORANGE)
-    c3, _ = chip(tx, cy + 46, "MICROSOFT STUDENT AMBASSADOR", AMBER, "ms")
-    b.extend([c1, c2, c3])
+    c2, _ = chip(tx + w1 + 12, cy, "SOC ANALYST", ORANGE)
+    c3, w3 = chip(tx, cy + 46, "SOFTWARE ENGINEER", ORANGE)
+    c4, _ = chip(tx + w3 + 12, cy + 46, "FULL STACK", ORANGE)
+    c5, _ = chip(tx, cy + 92, "MICROSOFT STUDENT AMBASSADOR", AMBER, "ms")
+    b.extend([c1, c2, c3, c4, c5])
 
-    b.append(text("> PRESS START", 960, 430, 3, AMBER, 'class="flash"', anchor="end"))
+    b.append(text("> PRESS START", 960, FY + 30, 3, AMBER, 'class="flash"', anchor="end"))
     b.append(f'<rect width="{W}" height="{H}" fill="url(#scan)"/>')
     return svg(W, H, "".join(b), "Omar Barakat - retro arcade title screen")
 
@@ -329,8 +312,8 @@ def hero():
 # --------------------------------------------------------------- dialogue ---
 PAGES = [
     ["HEY TRAVELER! I'M OMAR BARAKAT.",
-     "3RD YEAR ARTIFICIAL INTELLIGENCE STUDENT",
-     "@ KAFRELSHEIKH UNIVERSITY, EGYPT."],
+     "3RD YEAR AI STUDENT @ KAFRELSHEIKH UNIVERSITY.",
+     "SOC ANALYST, SOFTWARE ENGINEER & FULL STACK DEV."],
     ["I BUILD PRACTICAL CYBERSECURITY THAT MAKES",
      "SECURITY OPERATIONS SMARTER, FASTER",
      "AND EASIER TO SCALE."],
@@ -338,7 +321,7 @@ PAGES = [
      "INCIDENT RESPONSE INTERN @ DEPI.",
      "TECHNICAL LEAD @ IEEE KFSB."],
     ["MICROSOFT STUDENT AMBASSADOR.",
-     "LET'S BUILD SOMETHING LEGENDARY...",
+     "FROM THE SOC TO THE FULL STACK - I SHIP IT.",
      "> CHOOSE YOUR NEXT MOVE BELOW!"],
 ]
 
@@ -356,8 +339,8 @@ def dialogue():
     b.append(pixel_box(8, 22, W - 16, H - 30, CREAM, CREAM, 6))
     b.append(pixel_box(14, 28, W - 28, H - 42, PANEL, ORANGE, 6))
     # portrait
-    b.append(pixel_box(34, 50, 140, 140, BG, AMBER, 6))
-    b.append(avatar(40, 56, 128))
+    b.append(pixel_box(34, 44, 140, 152, BG, AMBER, 6))
+    b.append(character(104, 189, int_height(140)))
     # name tag
     b.append(pixel_box(34, 6, 128, 34, ORANGE, AMBER, 4))
     b.append(text("XANDER", 98, 17, 2, BG, anchor="middle"))
@@ -411,25 +394,28 @@ def dialogue():
 STATUS = [
     ("NAME", "OMAR BARAKAT"),
     ("ALIAS", "XANDER"),
-    ("CLASS", "AI X SECOPS"),
-    ("LEVEL", "03 / 04"),
+    ("CLASS", "SOC ANALYST"),
+    ("SUB", "SOFTWARE ENG."),
+    ("BUILD", "FULL STACK"),
+    ("LEVEL", "03 / 04  AI"),
     ("GUILD", "MICROSOFT SA"),
     ("BASE", "KAFR EL-SHEIKH"),
     ("MOTTO", "NO MORE HATE"),
 ]
 STATS = [  # tweak freely: (label, filled blocks out of 10)
-    ("PYTHON", 9),
-    ("LINUX", 9),
-    ("SECOPS", 8),
+    ("SOC / SECOPS", 9),
     ("INCIDENT RESP.", 8),
+    ("FULL STACK", 9),
+    ("BACKEND", 8),
+    ("FRONTEND", 8),
     ("CLOUD", 7),
-    ("AUTOMATION", 8),
+    ("LINUX", 9),
     ("AI / ML", 7),
 ]
 
 
 def sheet():
-    W, H = 1000, 380
+    W, H = 1000, 440
     css = (BASE_CSS + ".seg{opacity:0;animation:on .01s steps(1) forwards}"
            "@keyframes on{to{opacity:1}}"
            ".xp{transform-box:fill-box;transform-origin:left;transform:scaleX(0);"
@@ -508,6 +494,48 @@ def quests():
     return svg(W, H, "".join(b), "Quest log: Founder at Jidar, IR intern at DEPI, Technical Lead at IEEE KFSB, Microsoft Student Ambassador, B.Sc. AI year 3")
 
 
+# ----------------------------------------------------------- achievements ---
+BADGES = [  # (issuer, title, detail) - from LinkedIn licenses & certifications
+    ("ALX AFRICA", "AI CAREER ESSENTIALS (AICE)", "GRADUATED - DEC 2024"),
+    ("UDACITY", "FULL STACK DEVELOPMENT TRACK", "1 MILLION ARAB CODERS"),
+    ("ALX AFRICA", "4 WEEKS STREAK", "UNLOCKED - NOV 2024"),
+]
+TROPHY = "M8,4h24v4h6v10h-6v4h-4v4h-4v4h6v4h-20v-4h6v-4h-4v-4h-4v-4h-6v-10h6zM6,12v2h2v-2zM32,12v2h2v-2z"
+
+
+def badges():
+    W = 1000
+    cw, chh, gap = 316, 168, 18
+    H = chh + 40
+    css = (BASE_CSS + ".bd{opacity:0;animation:bd .6s steps(5) forwards}"
+           "@keyframes bd{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}"
+           ".shine{animation:shine 2.6s steps(1) infinite}@keyframes shine{0%,80%{opacity:0}85%,95%{opacity:1}}")
+    b = [f"<style>{css}</style>", SCANLINES, f'<rect width="{W}" height="{H}" fill="{BG}"/>']
+    for i, (issuer, title, detail) in enumerate(BADGES):
+        x = 8 + i * (cw + gap)
+        g = [pixel_box(x, 20, cw, chh, PANEL, AMBER if i == 0 else ORANGE, 6),
+             pixel_box(x + 16, 4, 140, 30, ORANGE, AMBER, 4),
+             text("UNLOCKED", x + 86, 15, 2, BG, anchor="middle"),
+             f'<g transform="translate({x + cw - 64},{36})"><path d="{TROPHY}" fill="{AMBER}"/>'
+             f'<rect class="shine" x="12" y="8" width="4" height="8" fill="{CREAM}"/></g>',
+             text(issuer, x + 20, 52, 2, DIM)]
+        words, lines, cur = title.split(), [], ""
+        for w in words:  # wrap title to ~ 22 chars
+            if len(cur) + len(w) + (1 if cur else 0) > 22:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = f"{cur} {w}".strip()
+        lines.append(cur)
+        for li, ln in enumerate(lines):
+            g.append(text(ln, x + 20, 86 + li * 24, 2, CREAM))
+        g.append(f'<rect x="{x + 20}" y="{148}" width="{cw - 40}" height="2" fill="{DARK}"/>')
+        g.append(text(detail, x + 20, 160, 2, AMBER))
+        b.append(f'<g class="bd" style="animation-delay:{0.2 + i * 0.3:.1f}s">{"".join(g)}</g>')
+    b.append(f'<rect width="{W}" height="{H}" fill="url(#scan)" opacity=".5"/>')
+    return svg(W, H, "".join(b), "Achievements: ALX AI Career Essentials (Dec 2024), Udacity Full Stack Development Track (1 Million Arab Coders), ALX 4 Weeks Streak (Nov 2024)")
+
+
 # ------------------------------------------------------- headers & buttons ---
 def header(label, stage):
     W, H = 1000, 64
@@ -558,36 +586,21 @@ def footer():
     return svg(W, H, "".join(b), "Thanks for playing! Continue?")
 
 
-def achievement():
-    W, H = 640, 96
-    css = (BASE_CSS + ".slide{animation:slide .6s steps(6) both}"
-           "@keyframes slide{from{transform:translateY(-100px)}to{transform:none}}")
-    b = [f"<style>{css}</style>"]
-    g = [pixel_box(0, 0, W, H, PANEL, AMBER, 6),
-         pixel_box(14, 14, 68, 68, BG, ORANGE, 4),
-         # pixel trophy
-         f'<path d="M32,28h32v6h8v12h-8v6h-6v6h6v6h-28v-6h6v-6h-6v-6h-8v-12h8zM30,34v6h2v-6zM64,34v6h2v-6z" fill="{AMBER}"/>',
-         text("ACHIEVEMENT UNLOCKED", 100, 22, 2, AMBER, 'class="flash"'),
-         text("SECRET LEVEL FOUND", 100, 50, 3, CREAM)]
-    b.append(f'<g class="slide">{"".join(g)}</g>')
-    return svg(W, H, "".join(b), "Achievement unlocked: secret level found")
-
-
 def main():
-    global AV_B64, SKIN
     os.makedirs(OUT, exist_ok=True)
-    AV_B64, SKIN = build_avatar()
+    load_character()
     files = {
         "hero.svg": hero(),
         "dialogue.svg": dialogue(),
         "sheet.svg": sheet(),
         "quests.svg": quests(),
+        "badges.svg": badges(),
         "footer.svg": footer(),
-        "achievement.svg": achievement(),
         "h-player.svg": header("PLAYER SELECT", 1),
         "h-quests.svg": header("QUEST LOG", 2),
-        "h-inventory.svg": header("INVENTORY", 3),
-        "h-boss.svg": header("BOSS FIGHT", 4),
+        "h-badges.svg": header("ACHIEVEMENTS", 3),
+        "h-inventory.svg": header("INVENTORY", 4),
+        "h-boss.svg": header("BOSS FIGHT", 5),
         "btn-linkedin.svg": button("LINKEDIN", ORANGE),
         "btn-email.svg": button("SEND MAIL", AMBER),
         "btn-follow.svg": button("FOLLOW", CREAM),

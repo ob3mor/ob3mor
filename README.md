@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/hero.svg" width="100%" alt="OMAR BARAKAT — AI student, Year 3, Kafrelsheikh University · Founder @ Jidar · Cloud & SecOps · Microsoft Student Ambassador" />
+<img src="assets/hero.svg" width="100%" alt="OMAR BARAKAT (Xander) — AI student, Year 3, Kafrelsheikh University · Founder @ Jidar · SOC Analyst · Software Engineer · Full Stack · Microsoft Student Ambassador" />
 
-<img src="assets/dialogue.svg" width="100%" alt="Hey traveler! I'm Omar Barakat, a 3rd year AI student at Kafrelsheikh University. I build practical cybersecurity that makes security operations smarter, faster and easier to scale." />
+<img src="assets/dialogue.svg" width="100%" alt="Hey traveler! I'm Omar Barakat, a 3rd year AI student at Kafrelsheikh University. SOC Analyst, Software Engineer & Full Stack Dev. I build practical cybersecurity that makes security operations smarter, faster and easier to scale." />
 
 <a href="https://www.linkedin.com/in/ob3mor"><img src="assets/btn-linkedin.svg" width="32%" alt="LinkedIn" /></a>
 <a href="mailto:omar2018b66@gmail.com"><img src="assets/btn-email.svg" width="32%" alt="Send mail" /></a>
@@ -13,46 +13,30 @@
 <br/>
 
 <img src="assets/h-player.svg" width="100%" alt="Stage 01 — Player select" />
-<img src="assets/sheet.svg" width="100%" alt="Status: Omar Barakat (Xander), class AI x SecOps, level 3 of 4, Microsoft Student Ambassador, Kafr El-Sheikh. Stats: Python, Linux, SecOps, Incident Response, Cloud, Automation, AI/ML." />
+<img src="assets/sheet.svg" width="100%" alt="Status: Omar Barakat (Xander), SOC Analyst, Software Engineer, Full Stack, AI year 3 of 4, Microsoft Student Ambassador, Kafr El-Sheikh. Stats: SOC/SecOps, Incident Response, Full Stack, Backend, Frontend, Cloud, Linux, AI/ML." />
 
 <img src="assets/h-quests.svg" width="100%" alt="Stage 02 — Quest log" />
 <img src="assets/quests.svg" width="100%" alt="Quests: Founder @ Jidar · Incident Response Intern @ DEPI · Technical Lead @ IEEE KFSB · Microsoft Student Ambassador · B.Sc. Artificial Intelligence, Year 3" />
 
-<img src="assets/h-inventory.svg" width="100%" alt="Stage 03 — Inventory" />
+<img src="assets/h-badges.svg" width="100%" alt="Stage 03 — Achievements" />
+<img src="assets/badges.svg" width="100%" alt="Achievements: ALX AI Career Essentials (Dec 2024) · Udacity Full Stack Development Track, 1 Million Arab Coders · ALX 4 Weeks Streak (Nov 2024)" />
+
+<img src="assets/h-inventory.svg" width="100%" alt="Stage 04 — Inventory" />
 
 <div align="center">
 <br/>
-<img src="https://skillicons.dev/icons?i=python,bash,linux,ubuntu,docker,git&perline=6" alt="Python · Bash · Linux · Ubuntu · Docker · Git" />
+<img src="https://skillicons.dev/icons?i=ts,js,react,nextjs,nodejs,express,prisma,postgres,tailwind&perline=9" alt="TypeScript · JavaScript · React · Next.js · Node.js · Express · Prisma · PostgreSQL · Tailwind" />
+<br/>
+<img src="https://skillicons.dev/icons?i=python,cs,bash,linux,ubuntu,docker,aws,vite,git&perline=9" alt="Python · C# · Bash · Linux · Ubuntu · Docker · AWS · Vite · Git" />
 <br/><br/>
 </div>
 
-<img src="assets/h-boss.svg" width="100%" alt="Stage 04 — Boss fight" />
+<img src="assets/h-boss.svg" width="100%" alt="Stage 05 — Boss fight" />
 
 <div align="center">
 <br/>
 <img src="https://raw.githubusercontent.com/ob3mor/ob3mor/output/snake.svg" width="100%" alt="Snake eating the contribution graph" />
 <br/>
 </div>
-
-<details>
-<summary><b>🕹️ &nbsp;PRESS START — enter the secret level</b></summary>
-<br/>
-<div align="center">
-
-<img src="assets/achievement.svg" width="70%" alt="Achievement unlocked: secret level found" />
-
-```
-╔══════════════════════════════════════════════╗
-║  SAVE FILE 01 ............... XANDER  LV.03  ║
-║  ------------------------------------------  ║
-║  > CONTINUE       the build never stops      ║
-║    NEW GAME+      AI  x  SECURITY            ║
-║    OPTIONS        no more hate               ║
-╚══════════════════════════════════════════════╝
-   ↑ ↑ ↓ ↓ ← → ← → B A   … you know the code.
-```
-
-</div>
-</details>
 
 <img src="assets/footer.svg" width="100%" alt="Thanks for playing! Continue?" />
