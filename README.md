@@ -1,6 +1,6 @@
-﻿<div align="center">
+<div align="center">
 
-<img src="assets/hero.svg?v=2" width="100%" alt="OMAR BARAKAT (Xander) â€” AI student, Year 3, Kafrelsheikh University Â· Founder @ Jidar Â· SOC Analyst Â· Software Engineer Â· Full Stack Â· Microsoft Student Ambassador" />
+<img src="assets/hero.svg?v=2" width="100%" alt="OMAR BARAKAT (Xander) — AI student, Year 3, Kafrelsheikh University · Founder @ Jidar · SOC Analyst · Software Engineer · Full Stack · Microsoft Student Ambassador" />
 
 <img src="assets/dialogue.svg?v=2" width="100%" alt="Hey traveler! I'm Omar Barakat, a 3rd year AI student at Kafrelsheikh University. SOC Analyst, Software Engineer & Full Stack Dev. I build practical cybersecurity that makes security operations smarter, faster and easier to scale." />
 
@@ -12,26 +12,26 @@
 
 <br/>
 
-<img src="assets/h-player.svg?v=2" width="100%" alt="Stage 01 â€” Player select" />
+<img src="assets/h-player.svg?v=2" width="100%" alt="Stage 01 — Player select" />
 <img src="assets/sheet.svg?v=2" width="100%" alt="Status: Omar Barakat (Xander), SOC Analyst, Software Engineer, Full Stack, AI year 3 of 4, Microsoft Student Ambassador, Kafr El-Sheikh. Stats: SOC/SecOps, Incident Response, Full Stack, Backend, Frontend, Cloud, Linux, AI/ML." />
 
-<img src="assets/h-quests.svg?v=2" width="100%" alt="Stage 02 â€” Quest log" />
-<img src="assets/quests.svg?v=2" width="100%" alt="Quests: Founder @ Jidar Â· Incident Response Intern @ DEPI Â· Technical Lead @ IEEE KFSB Â· Microsoft Student Ambassador Â· B.Sc. Artificial Intelligence, Year 3" />
+<img src="assets/h-quests.svg?v=2" width="100%" alt="Stage 02 — Quest log" />
+<img src="assets/quests.svg?v=2" width="100%" alt="Quests: Founder @ Jidar · Incident Response Intern @ DEPI · Technical Lead @ IEEE KFSB · Microsoft Student Ambassador · B.Sc. Artificial Intelligence, Year 3" />
 
-<img src="assets/h-badges.svg?v=2" width="100%" alt="Stage 03 â€” Achievements" />
-<img src="assets/badges.svg?v=2" width="100%" alt="Achievements: ALX AI Career Essentials (Dec 2024) Â· Udacity Full Stack Development Track, 1 Million Arab Coders Â· ALX 4 Weeks Streak (Nov 2024)" />
+<img src="assets/h-badges.svg?v=2" width="100%" alt="Stage 03 — Achievements" />
+<img src="assets/badges.svg?v=2" width="100%" alt="Achievements: ALX AI Career Essentials (Dec 2024) · Udacity Full Stack Development Track, 1 Million Arab Coders · ALX 4 Weeks Streak (Nov 2024)" />
 
-<img src="assets/h-inventory.svg?v=2" width="100%" alt="Stage 04 â€” Inventory" />
+<img src="assets/h-inventory.svg?v=2" width="100%" alt="Stage 04 — Inventory" />
 
 <div align="center">
 <br/>
-<img src="https://skillicons.dev/icons?i=ts,js,react,nextjs,nodejs,express,prisma,postgres,tailwind&perline=9" alt="TypeScript Â· JavaScript Â· React Â· Next.js Â· Node.js Â· Express Â· Prisma Â· PostgreSQL Â· Tailwind" />
+<img src="https://skillicons.dev/icons?i=ts,js,react,nextjs,nodejs,express,prisma,postgres,tailwind&perline=9" alt="TypeScript · JavaScript · React · Next.js · Node.js · Express · Prisma · PostgreSQL · Tailwind" />
 <br/>
-<img src="https://skillicons.dev/icons?i=python,cs,bash,linux,ubuntu,docker,aws,vite,git&perline=9" alt="Python Â· C# Â· Bash Â· Linux Â· Ubuntu Â· Docker Â· AWS Â· Vite Â· Git" />
+<img src="https://skillicons.dev/icons?i=python,cs,bash,linux,ubuntu,docker,aws,vite,git&perline=9" alt="Python · C# · Bash · Linux · Ubuntu · Docker · AWS · Vite · Git" />
 <br/><br/>
 </div>
 
-<img src="assets/h-boss.svg?v=2" width="100%" alt="Stage 05 â€” Boss fight" />
+<img src="assets/h-boss.svg?v=2" width="100%" alt="Stage 05 — Boss fight" />
 
 <div align="center">
 <br/>
